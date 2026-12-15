@@ -700,8 +700,8 @@ with st.sidebar:
        days = time_left.days
        hours = time_left.seconds // 3600
        minutes = (time_left.seconds % 3600) // 60
-    
-    st.markdown(
+
+       st.markdown(
         f"""
         <div style="
             background: linear-gradient(90deg, #ff6600, #9900cc);
@@ -717,7 +717,7 @@ with st.sidebar:
         </div>
         """,
         unsafe_allow_html=True
-    )
+       )
 
 
 # ---------------- TABS ----------------
