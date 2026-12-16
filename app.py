@@ -548,7 +548,6 @@ h1, h2, h3 {
     text-align: center;
     margin-bottom: 10px;
     border-top: 4px solid #ff8c00;
-
 }
 .wiki-box {
     max-height: 250px;
@@ -1099,7 +1098,6 @@ with tab_market:
 
         if not sellable_items:
             st.info("Nemáš v inventáři žádné postavy ani elixíry k prodeji.")
-
         else:
             selected_item = st.selectbox("Vyber předmět/postavu k prodeji", sellable_items)
             price_currency = st.selectbox("Měna", ["Mince (🪙)", "Gemy (💎)"])
@@ -1641,4 +1639,3 @@ with st.sidebar:
 save_game()
 
     
-
