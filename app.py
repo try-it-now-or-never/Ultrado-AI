@@ -6,7 +6,13 @@ import json
 import os
 import hashlib
 from datetime import datetime, timedelta
-from supabase import create_client, Client
+try:
+    from supabase import create_client, Client
+    SUPABASE_IMPORT_ERROR = None
+except Exception as _e:
+    create_client = None
+    Client = object
+    SUPABASE_IMPORT_ERROR = str(_e)
 
 # ---------------- AI IMPORT (GROQ) ----------------
 
@@ -20,6 +26,8 @@ except ImportError:
 
 @st.cache_resource
 def init_supabase() -> Client:
+    if create_client is None:
+        raise RuntimeError(SUPABASE_IMPORT_ERROR or "Supabase není dostupné")
     url = st.secrets["SUPABASE_URL"]
     key = st.secrets["SUPABASE_KEY"]
     return create_client(url, key)
@@ -540,6 +548,7 @@ h1, h2, h3 {
     text-align: center;
     margin-bottom: 10px;
     border-top: 4px solid #ff8c00;
+
 }
 .wiki-box {
     max-height: 250px;
@@ -1090,6 +1099,7 @@ with tab_market:
 
         if not sellable_items:
             st.info("Nemáš v inventáři žádné postavy ani elixíry k prodeji.")
+
         else:
             selected_item = st.selectbox("Vyber předmět/postavu k prodeji", sellable_items)
             price_currency = st.selectbox("Měna", ["Mince (🪙)", "Gemy (💎)"])
@@ -1631,3 +1641,4 @@ with st.sidebar:
 save_game()
 
     
+
