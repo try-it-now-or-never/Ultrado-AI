@@ -1,4 +1,4 @@
-name: Patch app.py once
+name: Patch app
 
 on:
   push:
@@ -17,98 +17,25 @@ jobs:
       - name: Patch app.py
         run: |
           python3 - <<'PY'
+          import base64, zlib
+          O1 = 'eNpLrUhOLShRcAVTmfl5ConFCvGpVlwKQJBclJpYkhqfnJOZmleiYKvgl5+XCpZwhonkJ2WlJpeAxYJDAxydHINd4z19A/yDQuJdg4L8g4BKikuKNOJTNbm4lBV00YCCo6cCRLWChnuQf6AmhgoAsxMqgw=='
+          N1 = 'eNqtVs1u2zgQvvspCPZCpYqMHhZYBBAKN/C2KbCbrO2egkCgpVHNRBZlkkrqBnmEfYA+RB+hvaR5rw5J2Y4sNc1heRAlzsw3v5wRfEqhMmTsNiFLwjVJ4GhAcKUKuIEkLQSUhsTkH1mCIxxvTuT8ElLjzqYfzkZvRtNxcvL32elklownk9MJsmijWALBYPCCvIeslFmdLu6/kSsPUT18uf+6lKTkZFpXfM41kMl4OiOjsxPCKlk/fBeXQDSE5CpbP3wnV6VYyGtk1xv2Ei4zfPIf/91/1SYYZJCTRIE2Sct+VqsCQWAdeOfEspLKEDwtxDxSsKpRpIdScaVh4AhOXWwJkUK3RMXokAbkJaFDq294/WpIHeMCeAZKI++t+7aL8kqgdnpkbQh3x6PaLKQSn7mNPlJz+ga4AkVuke+OPuZMbY6QBaGqQqROYnipUewR17EsDbp7OFtX8ATvnXcpLbjGhE9A14U52qK4GCaiFCZJmIYiD0nGDQ92HHZZQmTP0VG7tSBnfF7Ak4glX0Ifoj1HRLt1iUvAcGVIpm/HM9qlp7KwcacHPbRcFMan5fyiS53LbL0p8pbZSMUib4y2+DGi9xn+TNvs1iIqMLUqHU9bsyg1qI1mJW+eVnp2Ou3T2viF4s9TWleYS3i20tHs+N3/oBVWuwCH5JoXfWqbBEZY01BmjG15g2cq+QRp3fi2h4/XnC97SkPkbY+b5LaFdwBb06ivGhruUr9nZS7V1lnMdMvD38I7wZzCKrpF8Tu6h43NTK19q9r2sAg/oExlBsyDtUUMVx/B9nTX5V62RVe1bMLmbqfteYy+prh5TRgl/wIFClPahm5axHZ87MfW1YrQpJTGMXW9bxBs/4qyellpthUMCZS6VpBwnQoR/8XRgiBqHKW1yQ//pPvlsdqFpmn80cTvrKPaxyXsNSm2jy6paf/x7cFB8xriRVGQg7Id2ZdnrKDCqYGt2nf+uy6Or7n4Uf21edpu3Qiz2PcKPyUWDMPvkBixBFmb+NUfgZ3yqLzqRlrxG3ttkYYgPGNBlEErlATLlp5ftK88XnO9yU8heaYZ4gT7yRYaG5rhZQrMCuBMEakJemzwaOd2v+i72c28cihBa+r4P5P22DF2Ev165mww3cBijsFDbggek7lfmMO9RUYnxP/wEPZ2cvpv0OH4CRXylp4='
+          O2 = 'eNp1jksKAjEQRPdzimZWM6AeQFD8MAvxS0YXIhJipsWgJtKdLDySC0/hxYyjCC6sZVf1q+qxb2mlDygJ2QXSmFS4B2ONlxwuaqcYsxyaXRieDFrfTiDK7EETKo9S11cwDDNn8e2+RMowggjWmzMWRI6ycrXoD/plIUfTxVwsZSHEXIAjSMtPEVi0jztUjn242MctzWteoBN0IA5ljK2eN+kXtRKTdFuHjnj9FxoX608oGoHs7/Ys4huv9zxJnks/V/c='
+          N2 = 'eNp1kMEKwjAMhu99irDTBuoDCIpTdlJEHDuISKk1w+JoR5OBe3u7KeoO+y8h5M/3h6yIZ1rpO0qP5BqvUdywBGMNS2pqdVWEcQLTJWwqg5bnAoIaX8ECwiqh9sh0jvLikK7TPJPFcRddetMD2zHTNjt9TKaEMFSMUvd8MATWMeydxXdWJ/btr+kUeI23w9U4XDXpUpOvFZ8aa4asL8bZIaRWROKP1r2A5RhTvACAVFtC'
+          dec = lambda x: zlib.decompress(base64.b64decode(x)).decode('utf-8')
+          old1, new1, old2, new2 = dec(O1), dec(N1), dec(O2), dec(N2)
           p = 'app.py'
           s = open(p, encoding='utf-8', newline='').read()
-          old1 = 'except Exception as _e:\n    create_client = None\n    Client = object\n    SUPABASE_IMPORT_ERROR = str(_e)\n\n# ---------------- AI IMPORT (GROQ) ----------------'
-          assert s.count(old1) == 1, 'old1 count: %d' % s.count(old1)
-          block = '''# Jednoduchý klient přímo na Supabase REST API (použije se, když knihovna supabase nejde načíst)
-def _rest_create_client(url, key):
-    import urllib.request
-    import urllib.parse
-
-    base = url.rstrip("/") + "/rest/v1/"
-    headers = {
-        "apikey": key,
-        "Authorization": f"Bearer {key}",
-        "Accept": "application/json",
-        "Content-Type": "application/json",
-    }
-
-    class _Result:
-        def __init__(self, data):
-            self.data = data
-
-    class _Table:
-        def __init__(self, name):
-            self.name = name
-            self.method = "GET"
-            self.cols = "*"
-            self.filters = []
-            self.body = None
-
-        def select(self, cols="*"):
-            self.method = "GET"
-            self.cols = cols
-            return self
-
-        def insert(self, row):
-            self.method = "POST"
-            self.body = row
-            return self
-
-        def update(self, row):
-            self.method = "PATCH"
-            self.body = row
-            return self
-
-        def eq(self, col, val):
-            self.filters.append((col, val))
-            return self
-
-        def execute(self):
-            params = []
-            if self.method == "GET":
-                params.append(("select", self.cols))
-            for col, val in self.filters:
-                params.append((col, f"eq.{val}"))
-            query = urllib.parse.urlencode(params)
-            target = base + urllib.parse.quote(self.name) + ("?" + query if query else "")
-            data = None
-            if self.body is not None:
-                data = json.dumps(self.body, ensure_ascii=False).encode("utf-8")
-            req = urllib.request.Request(
-                target,
-                data=data,
-                headers={**headers, "Prefer": "return=representation"},
-                method=self.method,
-            )
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                raw = resp.read().decode("utf-8") or "[]"
-            rows = json.loads(raw)
-            if isinstance(rows, dict):
-                rows = [rows]
-            return _Result(rows)
-
-    class _Client:
-        def table(self, name):
-            return _Table(name)
-
-    return _Client()
-
-'''
-          new1 = 'except Exception as _e:\n    create_client = None\n    Client = object\n    SUPABASE_IMPORT_ERROR = str(_e)\n\n' + block + '# ---------------- AI IMPORT (GROQ) ----------------'
-          s = s.replace(old1, new1, 1)
-          old2 = '@st.cache_resource\ndef init_supabase() -> Client:\n    if create_client is None:\n        raise RuntimeError(SUPABASE_IMPORT_ERROR or "Supabase není dostupné")\n    url = st.secrets["SUPABASE_URL"]\n    key = st.secrets["SUPABASE_KEY"]\n    return create_client(url, key)'
-          assert s.count(old2) == 1, 'old2 count: %d' % s.count(old2)
-          new2 = '@st.cache_resource\ndef init_supabase() -> Client:\n    url = st.secrets["SUPABASE_URL"]\n    key = st.secrets["SUPABASE_KEY"]\n    if create_client is not None:\n        try:\n            return create_client(url, key)\n        except Exception:\n            pass\n    return _rest_create_client(url, key)'
-          s = s.replace(old2, new2, 1)
+          assert s.count(old1) == 1, 'old1 %d' % s.count(old1)
+          assert s.count(old2) == 1, 'old2 %d' % s.count(old2)
+          s = s.replace(old1, new1, 1).replace(old2, new2, 1)
           open(p, 'w', encoding='utf-8', newline='').write(s)
           PY
-      - name: Commit and remove workflow
+      - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app.py
-          git rm .github/workflows/update-app-once.yml
+          git rm -q .github/workflows/update-app-once.yml
           git commit -m "Add REST fallback Supabase client when supabase library cannot be imported"
           git push
