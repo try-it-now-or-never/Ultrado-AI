@@ -14,6 +14,80 @@ except Exception as _e:
     Client = object
     SUPABASE_IMPORT_ERROR = str(_e)
 
+# Jednoduchý klient přímo na Supabase REST API (použije se, když knihovna supabase nejde načíst)
+def _rest_create_client(url, key):
+    import urllib.request
+    import urllib.parse
+
+    base = url.rstrip("/") + "/rest/v1/"
+    headers = {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+    }
+
+    class _Result:
+        def __init__(self, data):
+            self.data = data
+
+    class _Table:
+        def __init__(self, name):
+            self.name = name
+            self.method = "GET"
+            self.cols = "*"
+            self.filters = []
+            self.body = None
+
+        def select(self, cols="*"):
+            self.method = "GET"
+            self.cols = cols
+            return self
+
+        def insert(self, row):
+            self.method = "POST"
+            self.body = row
+            return self
+
+        def update(self, row):
+            self.method = "PATCH"
+            self.body = row
+            return self
+
+        def eq(self, col, val):
+            self.filters.append((col, val))
+            return self
+
+        def execute(self):
+            params = []
+            if self.method == "GET":
+                params.append(("select", self.cols))
+            for col, val in self.filters:
+                params.append((col, f"eq.{val}"))
+            query = urllib.parse.urlencode(params)
+            target = base + urllib.parse.quote(self.name) + ("?" + query if query else "")
+            data = None
+            if self.body is not None:
+                data = json.dumps(self.body, ensure_ascii=False).encode("utf-8")
+            req = urllib.request.Request(
+                target,
+                data=data,
+                headers={**headers, "Prefer": "return=representation"},
+                method=self.method,
+            )
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                raw = resp.read().decode("utf-8") or "[]"
+            rows = json.loads(raw)
+            if isinstance(rows, dict):
+                rows = [rows]
+            return _Result(rows)
+
+    class _Client:
+        def table(self, name):
+            return _Table(name)
+
+    return _Client()
+
 # ---------------- AI IMPORT (GROQ) ----------------
 
 try:
@@ -26,11 +100,14 @@ except ImportError:
 
 @st.cache_resource
 def init_supabase() -> Client:
-    if create_client is None:
-        raise RuntimeError(SUPABASE_IMPORT_ERROR or "Supabase není dostupné")
     url = st.secrets["SUPABASE_URL"]
     key = st.secrets["SUPABASE_KEY"]
-    return create_client(url, key)
+    if create_client is not None:
+        try:
+            return create_client(url, key)
+        except Exception:
+            pass
+    return _rest_create_client(url, key)
 
 SUPABASE_INIT_ERROR = None
 try:
