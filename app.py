@@ -32,10 +32,12 @@ def init_supabase() -> Client:
     key = st.secrets["SUPABASE_KEY"]
     return create_client(url, key)
 
+SUPABASE_INIT_ERROR = None
 try:
     supabase = init_supabase()
 except Exception as e:
     supabase = None
+    SUPABASE_INIT_ERROR = str(e)
 
 def hash_password(password: str) -> str:
     return hashlib.sha256(password.encode()).hexdigest()
@@ -67,7 +69,7 @@ HALLOWEEN_CHARACTERS = [
     # Common (🟢)
     {"id": "h1", "name": "Zombie Střihač", "rarity": "🟢 Common", "type": "coins", "price": 150, "cph": 6, "gph": 0, "desc": "Nespí, nejí, jen stříhá... i když mu odpadávají prsty."},
     {"id": "h2", "name": "Kameraman Kostlivec", "rarity": "🟢 Common", "type": "coins", "price": 300, "cph": 12, "gph": 0, "desc": "Jeho záběry jsou celkem chrastivé, ale drží kameru pevně."},
-    {"id": "h3", "name": "Pavučinový Zvukař", "rarity": "🟢 Common", "type": "coins", "price": 500, "cph": 20, "gph": 0, "desc": "Mikrofon má obmotaný pavučinami pro extra temný efekt."},
+    {"id": "h3", "name": "Pavučinový Zvukař", "rarity": "🟢 Common", "type": "coins", "price": 500, "cph": 20, "gph": 0, "desc": "Mikrofon má omotaný pavučinami pro extra temný efekt."},
     {"id": "h4", "name": "Thumbnail Mumie", "rarity": "🟢 Common", "type": "coins", "price": 700, "cph": 30, "gph": 0, "desc": "Kreslí náhledovky z obvazů. Vypadají překvapivě dobře."},
     {"id": "h5", "name": "Netopýří Scenárista", "rarity": "🟢 Common", "type": "coins", "price": 900, "cph": 40, "gph": 0, "desc": "Píše příběhy pouze za úplňku a při svíčkách."},
     
@@ -227,6 +229,9 @@ def save_game():
 # --- OKNO PŘIHLÁŠENÍ (ZOBRAZÍ SE, POKUD HRÁČ NENÍ PŘIHLÁŠEN) ---
 if not st.session_state.logged_in:
     st.title("⚡ ULTRADO — Přihlášení")
+
+    if supabase is None:
+        st.error(f"⚠️ Databáze není připojená: {SUPABASE_IMPORT_ERROR or SUPABASE_INIT_ERROR or 'neznámá chyba'}")
     
     tab_login, tab_register = st.tabs(["🔑 Přihlášení", "📝 Registrace"])
     
@@ -1639,3 +1644,4 @@ with st.sidebar:
 save_game()
 
     
+
