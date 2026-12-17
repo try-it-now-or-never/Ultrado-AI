@@ -69,7 +69,7 @@ HALLOWEEN_CHARACTERS = [
     # Common (🟢)
     {"id": "h1", "name": "Zombie Střihač", "rarity": "🟢 Common", "type": "coins", "price": 150, "cph": 6, "gph": 0, "desc": "Nespí, nejí, jen stříhá... i když mu odpadávají prsty."},
     {"id": "h2", "name": "Kameraman Kostlivec", "rarity": "🟢 Common", "type": "coins", "price": 300, "cph": 12, "gph": 0, "desc": "Jeho záběry jsou celkem chrastivé, ale drží kameru pevně."},
-    {"id": "h3", "name": "Pavučinový Zvukař", "rarity": "🟢 Common", "type": "coins", "price": 500, "cph": 20, "gph": 0, "desc": "Mikrofon má omotaný pavučinami pro extra temný efekt."},
+    {"id": "h3", "name": "Pavučinový Zvukař", "rarity": "🟢 Common", "type": "coins", "price": 500, "cph": 20, "gph": 0, "desc": "Mikrofon má obmotaný pavučinami pro extra temný efekt."},
     {"id": "h4", "name": "Thumbnail Mumie", "rarity": "🟢 Common", "type": "coins", "price": 700, "cph": 30, "gph": 0, "desc": "Kreslí náhledovky z obvazů. Vypadají překvapivě dobře."},
     {"id": "h5", "name": "Netopýří Scenárista", "rarity": "🟢 Common", "type": "coins", "price": 900, "cph": 40, "gph": 0, "desc": "Píše příběhy pouze za úplňku a při svíčkách."},
     
@@ -1644,4 +1644,3 @@ with st.sidebar:
 save_game()
 
     
-
